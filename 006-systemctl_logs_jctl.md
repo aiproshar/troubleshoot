@@ -15,7 +15,7 @@ Its the way we interact with systemd. Lets go to example
 Lets install nginx
 
 ```bash
-sudo apt install mginx
+sudo apt install nginx
 
 systemctl status nginx
 ```
@@ -32,18 +32,29 @@ systemctl restart nginx
 # reload s service, configuration. Example nginx reloads
 # All connections remains alive, but new config take in place
 #not all service supports reload, it has to be defined on unit file
-systemct reload nginx
-#stop a service, SIGTERM
+systemctl reload nginx
+
+#stop a service: runs ExecStop= if defined, otherwise sends SIGTERM (KillSignal=),
+#then SIGKILL if it's still alive after TimeoutStopSec= (default 90s)
 systemctl stop nginx
 
-#force kill a service, SIGKILL
+#send a signal to all processes of the service. Default signal is SIGTERM, NOT SIGKILL
 systemctl kill nginx
+#force kill
+systemctl kill -s SIGKILL nginx
 
-#creates a symlink, enables for boot
-systemd enable docker
+#creates a symlink, enables for boot (--now also starts it immediately)
+systemctl enable --now docker
 
 #disable upon boot
-systemd disable docker
+systemctl disable docker
+
+#troubleshooting helpers
+systemctl --failed                  # which units failed
+systemctl cat nginx                 # the unit file actually in use, including drop-ins
+systemctl show nginx -p Restart,NRestarts,MemoryMax,LimitNOFILE   # effective values
+systemd-analyze blame               # slow boot? which unit took longest
+systemd-analyze verify /etc/systemd/system/myservice.service       # lint a unit file
 
 
 #reloading the systemctl
@@ -61,51 +72,61 @@ systemctl daemon-reload
 
 - /run/systemd/system
 
-- /lib/systemd/system
+- /lib/systemd/system (or /usr/lib/systemd/system)
 
-Examle unit file 
+Don't edit files in /lib, they get overwritten by package updates. Use a drop-in instead:
+
 ```bash
+sudo systemctl edit nginx    # creates /etc/systemd/system/nginx.service.d/override.conf
+```
+
+Example unit file
+
+**Note:** in unit files `#` is only a comment **at the start of a line**. A comment after a value (`Requires=docker.service  # hard dep`) becomes part of the value and breaks it. So all comments below are on their own line.
+
+```ini
 [Unit]
 Description=My Critical Service
 Documentation=https://docs.example.com
 
-# CRITICAL: Dependency ordering
+# Dependency ordering. After= = order only, Wants= = soft dependency, Requires= = hard dependency
 After=network-online.target docker.service postgresql.service
 Wants=network-online.target
-Requires=docker.service  # Hard dependency - fails if docker fails
-
-# For network-dependent services
-After=network-online.target
-Wants=network-online.target
+# Hard dependency: stops/fails if docker stops/fails
+Requires=docker.service
 
 # For mount-dependent services
-After=data.mount
 RequiresMountsFor=/data /var/log
+
+# Start rate limiting lives in [Unit]: max 5 starts within 300s, then the unit is marked failed
+StartLimitIntervalSec=300s
+StartLimitBurst=5
 
 [Service]
 Type=simple
-ExecStartPre=/usr/local/bin/pre-check.sh  # Pre-flight checks
+# Pre-flight checks
+ExecStartPre=/usr/local/bin/pre-check.sh
 ExecStart=/usr/bin/myservice
-ExecStartPost=/usr/local/bin/notify.sh    # Post-start actions
+# Post-start actions
+ExecStartPost=/usr/local/bin/notify.sh
+ExecReload=/bin/kill -HUP $MAINPID
 
 # Restart policy - CRUCIAL for production
-Restart=always              # always, on-failure, on-abnormal, on-success, no
-RestartSec=10s             # Wait before restart
-StartLimitInterval=300s    # Time window for counting failures
-StartLimitBurst=5          # Max restarts in interval
+# Options: no, on-success, on-failure, on-abnormal, on-watchdog, on-abort, always
+Restart=on-failure
+# Wait before restart
+RestartSec=10s
 
 # Timeouts
-TimeoutStartSec=90s        # Time to wait for start
-TimeoutStopSec=90s         # Time to wait for stop
+TimeoutStartSec=90s
+TimeoutStopSec=90s
 
-# Health checks
-ExecReload=/bin/kill -HUP $MAINPID
-PIDFile=/var/run/myservice.pid
-
-# Resource limits
-LimitNOFILE=65536          # File descriptors
-LimitNPROC=4096            # Processes
-MemoryLimit=2G             # Memory cap
+# Resource limits (applied via cgroups / rlimits)
+LimitNOFILE=65536
+LimitNPROC=4096
+# Hard memory cap (cgroup v2). MemoryLimit= is the deprecated cgroup v1 name
+MemoryMax=2G
+CPUQuota=200%
 
 # Environment
 Environment="LOG_LEVEL=info"
@@ -119,9 +140,24 @@ Group=myservice
 WorkingDirectory=/opt/myservice
 
 [Install]
-WantedBy=multi-user.target  # Standard multi-user runlevel
-# WantedBy=network-online.target  # For network services
+# Standard multi-user target (old runlevel 3)
+WantedBy=multi-user.target
 ```
+
+After editing: `sudo systemctl daemon-reload && sudo systemctl restart myservice`.
+
+### Service keeps restarting / won't start: checklist
+
+```bash
+systemctl status myservice           # last log lines + exit code / signal
+journalctl -u myservice -b --no-pager | tail -50
+systemctl show myservice -p NRestarts,Result,ExecMainStatus
+```
+
+- `status=203/EXEC` -> binary path wrong or not executable
+- `status=217/USER` -> User= doesn't exist
+- `start-limit-hit` -> crashed too often within StartLimitIntervalSec; fix the cause, then `systemctl reset-failed myservice`
+- `code=killed, signal=KILL` + OOM in journal -> hit MemoryMax / cgroup OOM (see 003)
 
 
 
@@ -129,24 +165,27 @@ WantedBy=multi-user.target  # Standard multi-user runlevel
 
 ### Default logs location
 ```bash
-/var/logs 
+/var/log
 
 /var/log/boot.log -> last boot log
-/var/log/auth.log -> sshd log 
-/var/log/syslog -> system events log
+/var/log/auth.log -> sshd / sudo / login log (RHEL: /var/log/secure)
+/var/log/syslog -> system events log (RHEL: /var/log/messages)
+/var/log/kern.log -> kernel messages (Debian/Ubuntu)
 
-/var/log/dmesg -> kernel events log, most important
+/var/log/dmesg -> kernel ring buffer saved at boot (not on every distro)
 ```
 
-We can use *__tail -f logile.log__* to follow a logfile. Example
+We can use *__tail -f logfile.log__* to follow a logfile. Example
 
 ```bash
 tail -f /var/log/syslog
 tail /var/log/dmesg
 
-#but there is a dmesg binary which tails dmesg logs with color, YAY
+#but there is a dmesg binary which reads the live kernel ring buffer with color, YAY
 
-dmesg -H -q # -H -> human readable -w -> follow
+dmesg -H        # -H -> human readable, paged, colored
+dmesg -Tw       # -T -> wall clock timestamps, -w -> follow
+dmesg -l err,warn   # only errors and warnings
 ```
  
 ## journalctl -> part of systemd 
@@ -154,17 +193,31 @@ dmesg -H -q # -H -> human readable -w -> follow
 Lets get all the logs from nginx
 
 ```bash
-journalctl -xef -u nginx // -xefu will also work
-# x -> extended verbose
-#e -> go to end of log input
-#f -> follow, eqv to tail
+journalctl -xef -u nginx # -xefu will also work
+# x -> add explanation text for known messages
+# e -> jump to end of log
+# f -> follow, eqv to tail -f
 ```
 
 We want last 4 hours of logs
 
 ```bash
-journalctl -xfu nginx --since "4 hour ago"
+journalctl -u nginx --since "4 hours ago"
+journalctl -u nginx --since "2026-11-04 03:00" --until "2026-11-04 03:30"
 ```
+
+More useful filters
+
+```bash
+journalctl -b -1 -p err          # errors from the PREVIOUS boot (why did it crash/reboot?)
+journalctl --list-boots
+journalctl -k                    # kernel messages only (= dmesg, but kept across reboots if persistent)
+journalctl -p warning --since today
+journalctl -u nginx -o json-pretty | less   # structured fields
+journalctl --disk-usage
+```
+
+If `journalctl -b -1` says no previous boot, the journal is not persistent: create `/var/log/journal` (or `Storage=persistent` in `/etc/systemd/journald.conf`).
 
 ### cleaning up log files, on an emergency situation
 
@@ -185,7 +238,7 @@ Automatically cleans up logs, as per configuration, designed to easy administrat
 ```bash
 cat /etc/logrotate.conf #log rotate conf
 ```
-but there is a directory called /ect/logrotate.d whic contains all the logrotate conf for each service. 
+but there is a directory called /etc/logrotate.d which contains all the logrotate conf for each service.
 
 ```bash
 ls -l /etc/logrotate.d  
@@ -199,5 +252,14 @@ cat /etc/logrotate.d/nginx
 ![alt text](image-26.png)
 
 /var/log/nginx/*.log
-daily -> daily rotation
-rotate 14 -> 14 days rotation period
+daily -> rotate once a day
+rotate 14 -> keep 14 old files (with daily = 14 days of history)
+compress / delaycompress -> gzip old logs, but leave the most recent one uncompressed
+missingok / notifempty -> don't error if missing, skip empty files
+postrotate ... endscript -> signal nginx to reopen its log files (otherwise it keeps writing to the rotated, or deleted, file -> see "deleted but still open" in 004.2)
+copytruncate -> alternative for apps that can't reopen logs: copy then truncate in place (can lose a few lines)
+
+```bash
+sudo logrotate -d /etc/logrotate.d/nginx   # dry run / debug, shows what it would do
+sudo logrotate -f /etc/logrotate.d/nginx   # force a rotation now
+```
