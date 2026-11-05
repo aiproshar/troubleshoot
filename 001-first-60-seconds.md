@@ -64,7 +64,7 @@ CPU line (`%Cpu(s)`):
 - us -> user space
 - sy -> system / kernel space
 - ni -> user space, but niced (low priority) processes
-- id -> idle
+- id -> idle, running PID 0 (kernel idle task). One per Thread, bounded to CPU, all task has same PID 0 (only exception)
 - wa -> I/O wait: CPU was idle **while block I/O (disk) was outstanding**. Network waits and keyboard input are NOT counted here. High wa = go to iostat.
 - hi -> hardware interrupts (NIC, disk controller, timer...)
 - si -> software interrupts (softirq): deferred kernel work, mostly **network packet processing (NET_RX/NET_TX)**, timers, block I/O completion. High si usually = heavy network traffic -> check `/proc/softirqs` and `mpstat` %soft per core.
