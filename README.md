@@ -1,2 +1,2 @@
 # troubleshoot
-Linus troubleshooting HaXX
+GNU/LINUX troubleshooting HaXX
