@@ -59,10 +59,10 @@ swapon -s #summary
 
 ```bash
 pidstat -p {PID} -r 1 --human
-# -r -> memory 1 -> interval --human = more man friendly
+# -r -> memory 1 -> interval --human = more human friendly
 ```
 
-x![alt text](assets/images/image-13.png)
+![alt text](assets/images/image-13.png)
 
 VSZ -> virtual size
 RSS -> Resident size

@@ -81,7 +81,7 @@ sudo perf top
 
 ##Or we can dump data
 
-sudo perf recoed -F 99 -a -g -- sleep 10
+sudo perf record -F 99 -a -g -- sleep 10
 
 sudo perf report --stdio
 ```
@@ -125,5 +125,5 @@ The output
 ### OMG, Shell is now calling checksum like nuts! Thats how we track down short lived process
 
 Remember,
-- perf record and record whole system stats, use -a -g to symlink and record all
-- perf trace events, to find out who is forking and then exec to find out who is calling chksm
+- perf record and record whole system stats, use -a -g to record all CPUs with call graphs
+- perf trace events, to find out who is forking and then exec to find out who is calling cksum

@@ -1,19 +1,19 @@
 # strace (sudo required, slows the system)
 
-trace a program's runtime behaviour, what kind of systemcall they are calling, what the hell they are doing
+trace a program's runtime behaviour, what kind of system calls they are calling, what the hell they are doing
 
 
 #### live tail strace
 
 ```bash
-sudo strace -tttT -p {PID} # -ttt time since epoc, -T syscall time
+sudo strace -tttT -p {PID} # -ttt time since epoch, -T syscall time
 ```
 ![alt text](assets/images/image-5.png)
 
 sync() -> system call
 = 0 -> return value
 <0.000278> -> syscall exec duration, in  seconds
-but the stream is super fast, sometimes we only want syscll stats (which one how many times)
+but the stream is super fast, sometimes we only want syscall stats (which one how many times)
 
 
 ```bash
@@ -23,11 +23,10 @@ sudo strace -c -f -p {PID}  #-c -> count calls, -f -> follow children/threads (o
 
 ![alt text](assets/images/image-6.png)
 
-- %time -> total time spend during strace lifecycle
+- %time -> total time spent during strace lifecycle
 
 - usecs/call -> no of microseconds on avg in each call
 - calls -> calls count
-#you can also sort by time or calls
 
 #### you can also sort the output based on time or calls
 
@@ -60,7 +59,7 @@ same as strace, instead of syscalls we can see libcalls, dynamic shared library 
 
 ### get I/O operations based on PID
 ```bash
-pidstat -d -p {PID} 1 #-d -> disk , 1 -> refresh intervalclear
+pidstat -d -p {PID} 1 #-d -> disk , 1 -> refresh interval
 # add -t for per thread stats
 ```
 
@@ -80,7 +79,7 @@ pidstat -p {PID} -w
 
 cswch/s -> voluntary context switches, Sleep(), IO_wait(), read()...
 
-nvcswch/s -> non-voluntary, time slice expired, high priority takeover, resource limits. This indicates CPU being overloaded, remember preemtive scheduling ?
+nvcswch/s -> non-voluntary, time slice expired, high priority takeover, resource limits. This indicates CPU being overloaded, remember preemptive scheduling ?
 
 
 

@@ -7,7 +7,7 @@ units in systemd are resources that it's able to manage. Example service, timer,
 We will be focusing mainly on services, its a type of unit
 
 
-## Then WHat is systemctl ?
+## Then What is systemctl ?
 
 Its the way we interact with systemd. Lets go to example
 
@@ -29,9 +29,9 @@ systemctl status nginx
 # restart a process, example: we updated our conf or certificate
 systemctl restart nginx
 
-# reload s service, configuration. Example nginx reloads
-# All connections remains alive, but new config take in place
-#not all service supports reload, it has to be defined on unit file
+# reload a service, configuration. Example nginx reloads
+# All connections remain alive, and new config takes effect
+# not all services support reload, it has to be defined on unit file
 systemctl reload nginx
 
 #stop a service: runs ExecStop= if defined, otherwise sends SIGTERM (KillSignal=),
@@ -64,7 +64,7 @@ systemd-analyze verify /etc/systemd/system/myservice.service       # lint a unit
 systemctl daemon-reload
 ```
 
-### but where these unit files lives ?
+### but where do these unit files live ?
 
 (based on priority)
 
@@ -233,7 +233,7 @@ sudo journalctl --rotate     # Force rotation immediately
 
 # logrotate
 
-Automatically cleans up logs, as per configuration, designed to easy administration of logs
+Automatically cleans up logs, as per configuration, designed for easy administration of logs
 
 ```bash
 cat /etc/logrotate.conf #log rotate conf
