@@ -12,7 +12,7 @@ input
 ```bash
 uptime
 ```
-![alt text](image-2.png)
+![alt text](assets/images/image-2.png)
 
 ```bash
  ---------- load average: {1 minute}, {5 minute}, {15 minute}
@@ -31,7 +31,7 @@ Real time Process view with CPU global view, MEM global view, and per process st
 
 Press "H" so switch to thread views
 
-![alt text](image.png)
+![alt text](assets/images/image.png)
 
 First Line: From uptime
 Second: Running and sleep monitor. "H" to switch to threads.
@@ -88,7 +88,7 @@ Check if we getting hogged in any single thread process
 mpstat -P ALL 1 # All cores info, update 1 sec
 ```
 
-![alt text](image-4.png)
+![alt text](assets/images/image-4.png)
 
 - irq -> % time servicing hardware interrupts
 - soft -> % time servicing softirqs
@@ -101,7 +101,7 @@ One core at 100% %soft while others are idle = all NIC interrupts landing on one
 ```bash
 vmstat -S m -w 1  # -S m -> unit MB, -w -> wide output, 1 -> refresh time
 ```
-![alt text](image-1.png)
+![alt text](assets/images/image-1.png)
 
 Note: the first line is the average since boot, ignore it and read from the second line.
 
@@ -148,7 +148,7 @@ iostat -xmdz #x->extented m->MiB d->device stats only z->zero supress (remove de
 iostat -xmdz 1 #refresh every second but no screen clear, use watch -n 1 if needed
 ```
 
-![alt text](image-3.png)
+![alt text](assets/images/image-3.png)
 
 #### Read Ops
 - r/s -> read per sec

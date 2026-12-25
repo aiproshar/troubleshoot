@@ -67,7 +67,7 @@ main()
 In this scenario, if we do top we can see zero idle, but no process is taking significant resource
 
 ## top output
-![alt text](image-18.png)
+![alt text](assets/images/image-18.png)
 
 ### *__we have 0% idle, means cpu hogged to the edge, but look, top's output is so lame, like nothing happened. barely touching cpu__*
 
@@ -86,14 +86,14 @@ sudo perf recoed -F 99 -a -g -- sleep 10
 sudo perf report --stdio
 ```
 
-![alt text](image-19.png)
+![alt text](assets/images/image-19.png)
 
 Ahh, someone is calling checksum (cksum)
 
 
 Lets see our output of perf report
 
-![alt text](image-20.png)
+![alt text](assets/images/image-20.png)
 
 Much cleaner 
 
@@ -108,7 +108,7 @@ sudo perf trace -e sched:sched_process_fork
 
 *__this will show us all the fork trails, the first step of short lived process creation__*
 
-![alt text](image-21.png)
+![alt text](assets/images/image-21.png)
 
 
 *__now lets dig deeper, we want to know what was called using fork, so lets run scheduler events for exec__*
@@ -120,7 +120,7 @@ sudo perf trace -e sched:sched_process_exec
 
 The output
 
-![alt text](image-22.png)
+![alt text](assets/images/image-22.png)
 
 ### OMG, Shell is now calling checksum like nuts! Thats how we track down short lived process
 

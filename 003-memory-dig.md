@@ -26,7 +26,7 @@ If the system is in memory pressure
 sudo dmesg -H --follow | grep -i "killed process"
 ```
 By this we can track when a process is killed (OOM killed)
-![alt text](image-10.png)
+![alt text](assets/images/image-10.png)
 
 ```bash
 journalctl -k --since "1 hour ago" | grep -iE "out of memory|oom"   # same, from the journal, survives dmesg buffer wrap
@@ -62,7 +62,7 @@ pidstat -p {PID} -r 1 --human
 # -r -> memory 1 -> interval --human = more man friendly
 ```
 
-x![alt text](image-13.png)
+x![alt text](assets/images/image-13.png)
 
 VSZ -> virtual size
 RSS -> Resident size

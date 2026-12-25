@@ -20,7 +20,7 @@ sudo apt install nginx
 systemctl status nginx
 ```
 
-![alt text](image-24.png)
+![alt text](assets/images/image-24.png)
 
 
 ### systemd commands
@@ -243,13 +243,13 @@ but there is a directory called /etc/logrotate.d which contains all the logrotat
 ```bash
 ls -l /etc/logrotate.d  
 ```
-![alt text](image-25.png)
+![alt text](assets/images/image-25.png)
 
 lets dig deep to nginx configuration
 ```bash
 cat /etc/logrotate.d/nginx
 ```
-![alt text](image-26.png)
+![alt text](assets/images/image-26.png)
 
 /var/log/nginx/*.log
 daily -> rotate once a day

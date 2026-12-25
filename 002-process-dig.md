@@ -8,7 +8,7 @@ trace a program's runtime behaviour, what kind of systemcall they are calling, w
 ```bash
 sudo strace -tttT -p {PID} # -ttt time since epoc, -T syscall time
 ```
-![alt text](image-5.png)
+![alt text](assets/images/image-5.png)
 
 sync() -> system call
 = 0 -> return value
@@ -21,7 +21,7 @@ sudo strace -c -f -p {PID}  #-c -> count calls, -f -> follow children/threads (o
 # Ctrl+C to stop and print the summary
 ``` 
 
-![alt text](image-6.png)
+![alt text](assets/images/image-6.png)
 
 - %time -> total time spend during strace lifecycle
 
@@ -49,7 +49,7 @@ For pure CPU burn, `perf top -p {PID}` (see below) is usually the faster answer.
 sudo ltrace -c -p {PID} 
 ```
 
-![alt text](image-7.png)
+![alt text](assets/images/image-7.png)
 
 same as strace, instead of syscalls we can see libcalls, dynamic shared library calls, this stress -c 1 has no syscall, syscall  is clear
 
@@ -65,7 +65,7 @@ pidstat -d -p {PID} 1 #-d -> disk , 1 -> refresh intervalclear
 ```
 
 
-![alt text](image-8.png)
+![alt text](assets/images/image-8.png)
 
 
 
@@ -75,7 +75,7 @@ pidstat -d -p {PID} 1 #-d -> disk , 1 -> refresh intervalclear
 ```bash
 pidstat -p {PID} -w
 ```
-![alt text](image-9.png)
+![alt text](assets/images/image-9.png)
 
 
 cswch/s -> voluntary context switches, Sleep(), IO_wait(), read()...
