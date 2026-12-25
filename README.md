@@ -26,3 +26,5 @@ Method: get an overview in the first 60 seconds, then dig into the resource that
 - **df full, du disagrees** -> deleted open files (004.2)
 - **Can't connect** -> DNS -> route -> port -> firewall/conntrack -> app (004.1)
 - **Service flapping** -> systemctl status + journalctl (006)
+=======
+GNU/LINUX troubleshooting HaXX
