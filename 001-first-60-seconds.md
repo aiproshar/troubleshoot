@@ -1,7 +1,7 @@
 
 # The Basic Observability for first 60 seconds
 
-Whenever we need to execute an investigation, we first run these. These are an overview to the whole system. From the very first 60 seconds, we need to have a general understanding of whats wrong (or even if anything wrong), and then deep dive to related section (Network stack, device stack, kernel...)
+Whenever we need to execute an investigation, we first run these. These are an overview to the whole system. From the very first 60 seconds, we need to have a general understanding of what's wrong (or even if anything is wrong), and then deep dive to related section (Network stack, device stack, kernel...)
 
 
 
@@ -16,7 +16,7 @@ uptime
 
 ```bash
  ---------- load average: {1 minute}, {5 minute}, {15 minute}
- ```
+```
 
 CPU initial check, are we bottlenecking CPU recently. Compare against the core count (`nproc`): load 8 on 32 cores is fine, load 8 on 2 cores is not.
 
@@ -29,7 +29,7 @@ Compare 1 / 5 / 15 min: 1 min >> 15 min = problem is getting worse right now, 1 
 
 Real time Process view with CPU global view, MEM global view, and per process stats
 
-Press "H" so switch to thread views
+Press "H" to switch to thread view
 
 ![alt text](assets/images/image.png)
 
@@ -64,7 +64,7 @@ CPU line (`%Cpu(s)`):
 - us -> user space
 - sy -> system / kernel space
 - ni -> user space, but niced (low priority) processes
-- id -> idle, running PID 0 (kernel idle task). One per Thread, bounded to CPU, all task has same PID 0 (only exception)
+- id -> idle, running PID 0 (kernel idle task). One per Thread, bound to CPU, all tasks have the same PID 0 (only exception)
 - wa -> I/O wait: CPU was idle **while block I/O (disk) was outstanding**. Network waits and keyboard input are NOT counted here. High wa = go to iostat.
 - hi -> hardware interrupts (NIC, disk controller, timer...)
 - si -> software interrupts (softirq): deferred kernel work, mostly **network packet processing (NET_RX/NET_TX)**, timers, block I/O completion. High si usually = heavy network traffic -> check `/proc/softirqs` and `mpstat` %soft per core.
@@ -142,7 +142,7 @@ Interrupt wakes up higher priority process = context switch occurs
 I/O devices with detailed activity
 
 ```bash
-iostat -xmdz #x->extented m->MiB d->device stats only z->zero supress (remove device with zero activity)
+iostat -xmdz # x->extended m->MiB d->device stats only z->zero suppress (remove device with zero activity)
 ```
 ```bash
 iostat -xmdz 1 #refresh every second but no screen clear, use watch -n 1 if needed
@@ -162,9 +162,9 @@ iostat -xmdz 1 #refresh every second but no screen clear, use watch -n 1 if need
 #### Write Ops
 - w/s -> write per sec
 - *__wMB/s -> write MiBs per sec__*
-- wrmq/s -> write request merged per sec
+- wrqm/s -> write request merged per sec
 - %wrqm -> write req merged percent
-- *__w_await->wait request average time wait in ms (2-5 ms for SSD, ~30 HDD)__*
+- *__w_await->write request average time wait in ms (2-5 ms for SSD, ~30 HDD)__*
 - wreq-sz -> write req size in  KB
 
 ### discarded Ops -> ignore (d/s, dMB/s, dareq-sz)
@@ -172,7 +172,7 @@ iostat -xmdz 1 #refresh every second but no screen clear, use watch -n 1 if need
 ### Overall metrics (rightmost side)
 
  - f/s -> flush(sync()) operation per second
- - f_wait -> flush wait time
+ - f_await -> flush wait time
  - *__aqu-sz -> average queue size (requests in flight + waiting). Growing queue + growing await = device saturated__*
  - %util -> % of time the device had at least one request in flight.
    - On a single HDD, ~100% means saturated.
